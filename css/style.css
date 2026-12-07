@@ -360,3 +360,114 @@ input[type='file'] {
 @media (prefers-reduced-motion: reduce) {
     #onboarding { animation: none; }
 }
+
+/* ===== STAR WISH TREE · ROMANTIC PINK THEME ===== */
+
+body {
+    background: radial-gradient(
+        circle at center,
+        #f4c6dc 0%,
+        #b879a2 48%,
+        #241326 100%
+    );
+    background-color: #160d20;
+}
+
+#loader {
+    background: #160d20;
+}
+
+.spinner {
+    border-color: rgba(242, 184, 207, 0.25);
+    border-top-color: #f2b8cf;
+}
+
+.loader-text {
+    color: #f2b8cf;
+}
+
+h1 {
+    color: #ffe5f0;
+    text-shadow: 0 0 35px rgba(255, 182, 213, 0.7);
+    background: linear-gradient(
+        to bottom,
+        #ffffff,
+        #f2b8cf,
+        #d77da8
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.upload-btn {
+    background: rgba(55, 20, 40, 0.7);
+    border-color: rgba(242, 184, 207, 0.65);
+    color: #ffd4e5;
+}
+
+.upload-btn:hover,
+.upload-btn:focus-within {
+    background: #f2b8cf;
+    color: #381a2b;
+    box-shadow: 0 0 22px rgba(242, 184, 207, 0.55);
+}
+
+.hint-text {
+    color: rgba(255, 190, 220, 0.8);
+}
+
+#webcam-wrapper {
+    border-color: rgba(242, 184, 207, 0.8);
+    box-shadow: 0 0 22px rgba(242, 184, 207, 0.2);
+}
+
+#status-info {
+    color: #ffd4e5;
+}
+
+#debug-info {
+    color: #ffd4e5;
+}
+
+#onboarding {
+    background: rgba(22, 13, 32, 0.82);
+}
+
+.onboarding-card {
+    border-color: rgba(242, 184, 207, 0.5);
+    background: rgba(45, 22, 43, 0.95);
+}
+
+.onboarding-card h2 {
+    color: #ffe5f0;
+}
+
+.gesture-list strong {
+    color: #f2b8cf;
+}
+
+.onboarding-note kbd {
+    border-color: #f2b8cf;
+    color: #f2b8cf;
+}
+
+/* 手机端优化 */
+@media (max-width: 720px) {
+    .controls-wrapper {
+        bottom: 16px;
+        right: 14px;
+        left: 14px;
+        gap: 8px;
+    }
+
+    .upload-btn {
+        min-height: 48px;
+        font-size: 11px;
+    }
+
+    h1 {
+        letter-spacing: 3px;
+    }
+}
+
