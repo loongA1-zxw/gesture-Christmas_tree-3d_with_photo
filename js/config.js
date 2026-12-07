@@ -4,13 +4,15 @@
  */
 
 export const CONFIG = {
-    colors: {
-        bg: 0x050d1a,            // 深邃午夜蓝
-        fog: 0x050d1a,
-        champagneGold: 0xffd966,
-        deepGreen: 0x03180a,
-        accentRed: 0x990000,
-    },
+   
+colors: {
+    bg: 0x160D20,             // 梦幻深紫背景
+    fog: 0x160D20,            // 紫色环境雾
+    champagneGold: 0xF2B8CF,  // 玫瑰金粉
+    deepGreen: 0x5A2448,      // 莓果粉树体
+    accentRed: 0xFF6F9F,      // 樱花粉点缀
+},
+
 
     /**
      * 粒子数量按设备能力分档。
