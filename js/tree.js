@@ -1,9 +1,11 @@
 /**
- * 树身：装饰物（方块 / 球 / 拐杖糖）、顶端的星星、悬浮金尘。
+ * 树身：装饰物（方块 / 球 / 爱心 / 拐杖糖）、顶端的星星、悬浮粉金尘。
  *
- * 装饰物和金尘全部走 InstancedMesh：同一种「几何体 + 材质」的组合只提交一次
- * draw call。合起来 3500 个粒子从 3500 次 draw call 降到 6 次，
- * 这是中低端设备能跑满帧的关键。
+ * 这一版针对「浪漫粉色梦幻圣诞树」做了装饰升级：
+ * - 树体从深绿改成由 config.js 控制的粉紫树体
+ * - 装饰偏玫瑰金 / 樱花粉
+ * - 新增爱心装饰
+ * - 星星与金尘更柔和、更适合闺蜜/礼物风格
  */
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
@@ -25,35 +27,67 @@ export function createTree() {
         sphere: new THREE.SphereGeometry(0.5, 32, 32),
         box: new THREE.BoxGeometry(0.55, 0.55, 0.55),
         cane: new THREE.TubeGeometry(caneCurve, 16, 0.08, 8, false),
+        heart: createHeartGeometry(),
     };
 
     const mat = {
-        gold: new THREE.MeshStandardMaterial({
+        roseGold: new THREE.MeshStandardMaterial({
             color: CONFIG.colors.champagneGold,
-            metalness: 1.0, roughness: 0.1,
+            metalness: 0.95,
+            roughness: 0.18,
             envMapIntensity: 2.0,
-            emissive: 0x443300, emissiveIntensity: 0.3,
+            emissive: 0x4a2433,
+            emissiveIntensity: 0.25,
         }),
-        green: new THREE.MeshStandardMaterial({
+        treePink: new THREE.MeshStandardMaterial({
             color: CONFIG.colors.deepGreen,
-            metalness: 0.2, roughness: 0.8,
-            emissive: 0x002200, emissiveIntensity: 0.2,
+            metalness: 0.18,
+            roughness: 0.72,
+            emissive: 0x1d0b17,
+            emissiveIntensity: 0.18,
         }),
-        red: new THREE.MeshPhysicalMaterial({
+        blossomPink: new THREE.MeshPhysicalMaterial({
             color: CONFIG.colors.accentRed,
-            metalness: 0.3, roughness: 0.2, clearcoat: 1.0,
-            emissive: 0x330000,
+            metalness: 0.25,
+            roughness: 0.18,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.08,
+            emissive: 0x4a1027,
+            emissiveIntensity: 0.2,
         }),
-        cane: new THREE.MeshStandardMaterial({ map: createCaneTexture(), roughness: 0.4 }),
+        pearlPink: new THREE.MeshPhysicalMaterial({
+            color: 0xffd8ea,
+            metalness: 0.15,
+            roughness: 0.1,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.03,
+            emissive: 0x4a2433,
+            emissiveIntensity: 0.08,
+        }),
+        heart: new THREE.MeshPhysicalMaterial({
+            color: 0xff7fad,
+            metalness: 0.2,
+            roughness: 0.22,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.05,
+            emissive: 0x5a1230,
+            emissiveIntensity: 0.28,
+        }),
+        cane: new THREE.MeshStandardMaterial({
+            map: createCaneTexture(),
+            roughness: 0.4,
+        }),
     };
 
     // 每种装饰物的出现权重，加起来是 1
     const kinds = [
-        { type: 'BOX',          geo: geo.box,    mat: mat.green, weight: 0.40 },
-        { type: 'GOLD_BOX',     geo: geo.box,    mat: mat.gold,  weight: 0.30 },
-        { type: 'GOLD_SPHERE',  geo: geo.sphere, mat: mat.gold,  weight: 0.22 },
-        { type: 'RED',          geo: geo.sphere, mat: mat.red,   weight: 0.05 },
-        { type: 'CANE',         geo: geo.cane,   mat: mat.cane,  weight: 0.03 },
+        { type: 'TREE_BOX',      geo: geo.box,    mat: mat.treePink,  weight: 0.28, minScale: 0.38, maxScale: 0.72 },
+        { type: 'ROSE_BOX',      geo: geo.box,    mat: mat.roseGold,  weight: 0.20, minScale: 0.38, maxScale: 0.68 },
+        { type: 'ROSE_SPHERE',   geo: geo.sphere, mat: mat.roseGold,  weight: 0.14, minScale: 0.36, maxScale: 0.62 },
+        { type: 'PEARL_SPHERE',  geo: geo.sphere, mat: mat.pearlPink, weight: 0.14, minScale: 0.34, maxScale: 0.60 },
+        { type: 'BLOSSOM',       geo: geo.sphere, mat: mat.blossomPink, weight: 0.10, minScale: 0.30, maxScale: 0.55 },
+        { type: 'HEART',         geo: geo.heart,  mat: mat.heart,     weight: 0.10, minScale: 0.24, maxScale: 0.46 },
+        { type: 'CANE',          geo: geo.cane,   mat: mat.cane,      weight: 0.04, minScale: 0.42, maxScale: 0.66 },
     ];
 
     // InstancedMesh 的容量必须提前确定，所以先掷骰子决定每种各有几个
@@ -67,9 +101,19 @@ export function createTree() {
 
         for (let i = 0; i < total; i++) {
             const holder = new THREE.Object3D();
-            holder.scale.setScalar(0.4 + Math.random() * 0.5);
-            holder.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
-            particleSystem.push(new Particle(holder, kind.type, false, { mesh: instanced, index: i }));
+
+            const scale = kind.minScale + Math.random() * (kind.maxScale - kind.minScale);
+            holder.scale.setScalar(scale);
+
+            holder.rotation.set(
+                Math.random() * 6,
+                Math.random() * 6,
+                Math.random() * 6
+            );
+
+            particleSystem.push(
+                new Particle(holder, kind.type, false, { mesh: instanced, index: i })
+            );
         }
     });
 
@@ -102,18 +146,14 @@ function makeInstancedMesh(geometry, material, count) {
 
 /**
  * 让星星始终正对镜头。
- *
- * 星星是一个沿 Z 轴挤出的扁平五角星，而整棵树是持续自转的 —— 每转过 90°
- * 就会看到它的侧面，变成一块没有形状的金片。做成 billboard 之后，
- * 无论树怎么转、用户怎么拖动视角，星星都保持完整的五角形。
  */
 export function updateStar() {
     if (!star) return;
 
     star.lookAt(camera.position);
 
-    // 轻微的明暗呼吸，让树顶不至于死板
-    star.material.emissiveIntensity = 1.0 + 0.35 * Math.sin(clock.elapsedTime * 1.6);
+    // 轻微呼吸感
+    star.material.emissiveIntensity = 1.0 + 0.32 * Math.sin(clock.elapsedTime * 1.8);
 }
 
 function createStar() {
@@ -142,9 +182,11 @@ function createStar() {
     geometry.center();
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0xffdd88,
-        emissive: 0xffaa00, emissiveIntensity: 1.0,
-        metalness: 1.0, roughness: 0,
+        color: 0xffc9dc,
+        emissive: 0xff8bb6,
+        emissiveIntensity: 1.0,
+        metalness: 0.85,
+        roughness: 0.08,
     });
 
     const star = new THREE.Mesh(geometry, material);
@@ -152,13 +194,42 @@ function createStar() {
     return star;
 }
 
-/** 悬浮的金色尘埃，只在「散开」状态下可见。 */
+/** 新增爱心装饰的几何体。 */
+function createHeartGeometry() {
+    const shape = new THREE.Shape();
+
+    shape.moveTo(0, 0.35);
+    shape.bezierCurveTo(0, 0.62, -0.45, 0.92, -0.85, 0.62);
+    shape.bezierCurveTo(-1.20, 0.34, -1.12, -0.18, -0.72, -0.52);
+    shape.lineTo(0, -1.10);
+    shape.lineTo(0.72, -0.52);
+    shape.bezierCurveTo(1.12, -0.18, 1.20, 0.34, 0.85, 0.62);
+    shape.bezierCurveTo(0.45, 0.92, 0, 0.62, 0, 0.35);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.22,
+        bevelEnabled: true,
+        bevelThickness: 0.05,
+        bevelSize: 0.05,
+        bevelSegments: 2,
+    });
+
+    geometry.center();
+    return geometry;
+}
+
+/** 悬浮的粉金尘，只在「散开」状态下可见。 */
 export function createDust() {
     const count = CONFIG.particles.dustCount;
     if (!count) return;
 
     const geometry = new THREE.TetrahedronGeometry(0.08, 0);
-    const material = new THREE.MeshBasicMaterial({ color: 0xffeebb, transparent: true, opacity: 0.8 });
+    const material = new THREE.MeshBasicMaterial({
+        color: 0xffcfe4,
+        transparent: true,
+        opacity: 0.82,
+    });
+
     const instanced = makeInstancedMesh(geometry, material, count);
 
     for (let i = 0; i < count; i++) {
